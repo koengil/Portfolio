@@ -128,9 +128,9 @@ footer{position:relative;height:100svh;min-height:680px;margin-top:clamp(60px,8v
   .js [data-r]{opacity:0;translate:0 16px;filter:blur(4px);transition:opacity 600ms var(--sai) var(--d,0ms),translate 700ms var(--sai) var(--d,0ms),filter 600ms var(--sai) var(--d,0ms)}
   .js h2[data-r],.js h3[data-r]{translate:0 32px;transition-duration:800ms,900ms,800ms}
   .js [data-r].visto{opacity:1;translate:0;filter:none}
-  .js .nome span{animation:nascer 1500ms var(--sai) 150ms both}
-  .js .apresentacao>*{animation:subir 700ms var(--sai) 850ms both}
-  .js .apresentacao>.botao{animation-delay:980ms}
+  .js .nome span{animation:nascer 2800ms cubic-bezier(.3,.6,.2,1) 250ms both}
+  .js .apresentacao>*{animation:subir 1000ms var(--sai) 1900ms both}
+  .js .apresentacao>.botao{animation-delay:2060ms}
   .js nav{animation:clarear 600ms ease-out 700ms both}
 }
 @keyframes nascer{from{translate:0 85%;opacity:.2}}

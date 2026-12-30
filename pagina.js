@@ -19,7 +19,7 @@ const hero=$('.hero'),fim=$('footer'),cv=$('#dunas'),nome=$('.nome');
 const pico=()=>innerWidth<=820?.37:.43;
 const estado={pico:pico(),espelho:1,dissolve:.42,frente:reduz?1.6:-1.3,vento:1};
 let dunas=null;try{dunas=criarDunas(cv,estado);}catch(e){console.error(e);}
-let palco=hero,acendeuEm=null;
+let palco=hero,acendeuEm=null,acender=4600; // a luz da chegada é lenta; ao voltar do rodapé, mais curta
 const relevos=(()=>{try{return criarRelevos($$('canvas[data-relevo]'),reduz);}catch(e){console.error(e);return null;}})();
 
 function ajustarNome(){
@@ -130,7 +130,7 @@ function quadroFaixa(dt){
 
 /* Laço único */
 let ant=performance.now(),rolou=scrollY,rajada=0;
-const sai=t=>1-Math.pow(1-t,3);
+const sai=t=>{const s=t*t*(3-2*t);return s+(1-Math.pow(1-t,2)-s)*.45;}; // parte devagar e assenta com calma
 function quadro(t){
   requestAnimationFrame(quadro);
   const ms=t-ant,dt=lim(ms/1000,0,.05);ant=t;
@@ -141,7 +141,7 @@ function quadro(t){
   if(noFim!==(palco===fim)&&visivel){
     palco=noFim?fim:hero;
     if(noFim)$('#palcoFim').append(cv);else nome.after(cv);
-    acendeuEm=null;dunas?.medir();sujo=true;
+    acendeuEm=null;acender=2600;dunas?.medir();sujo=true;
   }
   if(visivel){
     if(acendeuEm===null)acendeuEm=t+(noFim?0:250);
@@ -152,12 +152,12 @@ function quadro(t){
     }else{
       const p=lim(-rh.top/rh.height);
       estado.espelho=1;estado.dissolve=.42;estado.pico=pico()-(reduz?0:p*.10);
-      estado.frente=reduz?1.6:-1.3+2.9*sai(lim((t-acendeuEm)/2600));
+      estado.frente=reduz?1.6:-1.3+2.9*sai(lim((t-acendeuEm)/acender));
       if(!reduz)nome.style.transform=`translateY(${p*46}%)`; // o nome se põe atrás das dunas
     }
     estado.vento=.85+rajada;
     // com a areia pausada, só redesenha quando algo muda
-    const acendendo=!reduz&&t<acendeuEm+2900;
+    const acendendo=!reduz&&t<acendeuEm+acender+300;
     if(dunas&&(!pausado||sujo||acendendo||v>0)){sujo=false;dunas.quadro(dt,ms,!pausado);}
   }
   relevos?.quadro(dt,t/1000,!pausado);
@@ -224,5 +224,7 @@ function medir(){faixa.medir(raiz.clientWidth);ultimoP=-1;if(!casa.hidden){ajust
 let larg=innerWidth,alt=innerHeight;
 addEventListener('resize',()=>{ // a barra do celular muda só a altura: ignora
   if(innerWidth===larg&&Math.abs(innerHeight-alt)<120)return;larg=innerWidth;alt=innerHeight;medir();});
+// na chegada, as dunas emergem da escuridão antes de a luz passar
+if(!reduz)cv.animate([{filter:'brightness(0)'},{filter:'brightness(1)'}],{duration:2200,easing:'ease-out'});
 medir();if(location.hash)rota();document.fonts.ready.then(medir);
 requestAnimationFrame(quadro);
